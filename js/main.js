@@ -42,10 +42,11 @@
   }));
 
   /* ---------- text splitting ---------- */
+  // letters of one word sit in a nowrap .wordwrap, so a line can only break BETWEEN words, never inside one
   $$('[data-split="chars"]').forEach(el => {
-    el.innerHTML = [...el.textContent.trim()].map(c =>
-      c === ' ' ? '<span class="char">&nbsp;</span>' : `<span class="char"><span>${c}</span></span>`
-    ).join('');
+    el.innerHTML = el.textContent.trim().split(/\s+/).map(word =>
+      '<span class="wordwrap">' + [...word].map(c => `<span class="char"><span>${c}</span></span>`).join('') + '</span>'
+    ).join(' ');
   });
   $$('[data-split="words"]').forEach(el => {
     el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="word">${w}</span>`).join(' ');

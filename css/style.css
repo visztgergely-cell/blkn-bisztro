@@ -192,7 +192,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hero {
   position: relative; min-height: 100svh;
   display: grid; place-items: center;
-  padding: 7rem var(--pad) 6rem;
+  /* top padding clears the fixed nav (big logo), bottom padding clears the info row + scroll hint */
+  padding: 9rem var(--pad) 9.5rem;
   overflow: hidden;
   background: radial-gradient(120% 80% at 50% 110%, #2a0d08 0%, var(--bg) 60%);
 }
@@ -207,7 +208,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hero__eyebrow { justify-content: center; color: var(--ink); }
 .hero__title {
   font-family: var(--display); font-weight: 400;
-  font-size: clamp(6.5rem, 27vw, 25rem);
+  /* follows screen width AND height, so short laptop screens still fit the whole hero */
+  font-size: clamp(4.5rem, min(27vw, 40svh), 25rem);
   line-height: .82; letter-spacing: -.03em;
   margin: 1.5rem 0 1rem;
 }
@@ -218,8 +220,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hero__actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 2.5rem; }
 
 .hero__badge {
-  position: absolute; right: var(--pad); top: 22%;
-  width: clamp(110px, 12vw, 170px); aspect-ratio: 1;
+  /* bottom-right corner, above the info row: never covers the big title */
+  position: absolute; right: var(--pad); bottom: 4.5rem;
+  width: clamp(96px, 9vw, 150px); aspect-ratio: 1;
   color: var(--red-hot);
 }
 .hero__badge svg:first-child { width: 100%; height: 100%; animation: spin 22s linear infinite; }
@@ -245,12 +248,39 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 @keyframes drip { from { transform: translateY(-100%); } to { transform: translateY(260%); } }
 
-@media (max-width: 900px) {
-  .hero__badge { top: 5.5rem; right: 1rem; width: 84px; }
-  .hero__title { font-size: 26vw; }
-  .hero__sub { max-width: 18ch; }
-  .hero__meta { flex-direction: column; gap: .25rem; bottom: 1.5rem; font-size: .68rem; }
+/* the scroll hint only fits on tall screens */
+@media (max-height: 860px) {
+  .hero { padding-bottom: 6.5rem; }
   .hero__scroll { display: none; }
+}
+
+@media (max-width: 900px) {
+  .hero { padding: 6.5rem var(--pad) 6.5rem; }
+  /* badge bottom-right, next to the info lines (which leave room for it) */
+  .hero__badge { bottom: 1.1rem; right: 1rem; width: 76px; }
+  .hero__title { font-size: min(26vw, 36svh); margin: 1rem 0 .8rem; }
+  .hero__sub { max-width: 18ch; }
+  .hero__actions { margin-top: 1.8rem; }
+  .hero__meta { flex-direction: column; gap: .25rem; bottom: 1.5rem; right: calc(1rem + 76px + .75rem); font-size: .68rem; }
+  .hero__scroll { display: none; }
+}
+
+/* short laptop screens (e.g. 1366×650 with browser bars): slightly smaller hero */
+@media (max-height: 720px) and (min-width: 901px) {
+  .hero { padding-top: 8.5rem; padding-bottom: 5.5rem; }
+  .hero__title { font-size: clamp(4.5rem, min(27vw, 34svh), 25rem); margin: 1rem 0 .75rem; }
+  .hero__actions { margin-top: 2rem; }
+  .hero__badge { bottom: 3.6rem; width: clamp(84px, 7.5vw, 120px); }
+}
+
+/* phones held sideways / very short screens: compact hero */
+@media (max-height: 500px) and (max-width: 1000px) {
+  .hero { padding: 6.2rem var(--pad) 2.8rem; }
+  .hero__title { font-size: min(26vw, 28svh); margin: .6rem 0 .4rem; }
+  .hero__sub { max-width: none; font-size: 1.15rem; }
+  .hero__actions { margin-top: 1rem; }
+  .hero__meta { flex-direction: row; right: var(--pad); bottom: .8rem; }
+  .hero__badge { display: none; }
 }
 
 /* ---------- marquee ---------- */
@@ -353,13 +383,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .platters__track { display: flex; gap: clamp(1rem, 2.5vw, 2.5rem); padding: 0 var(--pad); width: max-content; }
 .dish { width: clamp(280px, 32vw, 460px); flex-shrink: 0; }
 .dish .ph { aspect-ratio: 4 / 5; }
-@media (min-width: 769px) {
-  .platters { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 5.5rem 0 2.5rem; }
-  .platters__head { margin-bottom: 2rem; }
-  .platters .h2 { font-size: clamp(2.2rem, 4.5vw, 4.5rem); }
-  .dish { width: clamp(260px, 26vw, 400px); }
-  .dish .ph { aspect-ratio: auto; height: clamp(200px, 42vh, 520px); }
-}
 .dish__body { position: relative; padding-top: 1.4rem; }
 .dish__no { font-family: var(--display); font-size: .85rem; color: var(--red-hot); }
 .dish h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.5rem, 2.4vw, 2.2rem); line-height: 1; margin: .5rem 0 .6rem; }
@@ -367,6 +390,24 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .dish__price { display: inline-block; margin-top: 1rem; font-weight: 700; font-size: .9rem; letter-spacing: .08em; border-top: 1px solid var(--red); padding-top: .5rem; }
 .dish .ph__inner { transition: transform 1.2s var(--ease); }
 .dish:hover .ph__inner { transform: scale(1.06); }
+
+/* desktop (pinned sideways scroll): the section is exactly one screen tall; heading and dish text
+   take what they need and the photo fills the rest, so names and prices are never cut off */
+@media (min-width: 769px) {
+  .platters { height: 100svh; min-height: 520px; display: flex; flex-direction: column; padding: 5rem 0 2rem; }
+  .platters__head { flex: none; margin-bottom: clamp(1rem, 3vh, 2rem); }
+  .platters .h2 { font-size: clamp(2rem, min(4.5vw, 7vh), 4.5rem); }
+  .platters__track { flex: 1 1 auto; min-height: 0; }
+  .dish { width: clamp(260px, 26vw, 400px); display: flex; flex-direction: column; }
+  .dish .ph { aspect-ratio: auto; flex: 1 1 auto; min-height: 110px; max-height: 560px; }
+  .dish__body { flex: none; }
+}
+@media (min-width: 769px) and (max-height: 760px) {
+  .platters { padding: 3.5rem 0 1.25rem; }
+  .dish__body { padding-top: .9rem; }
+  .dish h3 { font-size: clamp(1.25rem, 1.9vw, 1.8rem); }
+  .dish__price { margin-top: .6rem; }
+}
 
 @media (max-width: 768px) {
   .platters__track { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); padding-bottom: 1rem; scrollbar-width: none; }
@@ -474,7 +515,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: flex; flex-direction: column; align-items: center;
 }
 .cta .eyebrow { color: rgba(242, 236, 226, .7); }
-.cta__title { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(3rem, 11vw, 10rem); line-height: .9; letter-spacing: -.02em; margin: 1.5rem 0 2.5rem; }
+.wordwrap { display: inline-block; white-space: nowrap; }
+/* sized so "FOGLALJ ASZTALT" fits on one line from tablets up; on phones it breaks between the two words */
+.cta__title { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.6rem, 7.8vw, 10rem); line-height: .9; letter-spacing: -.02em; margin: 1.5rem 0 2.5rem; }
 .cta__title .char { display: inline-block; overflow: hidden; }
 .cta__title .char > span { display: inline-block; }
 .cta__phone {
@@ -492,7 +535,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .footer__top a:hover { color: var(--red-hot); }
 .footer__word {
   font-family: var(--display); line-height: .78; letter-spacing: -.04em; text-align: center;
-  font-size: clamp(8rem, 34vw, 32rem);
+  font-size: clamp(3rem, 28vw, 30rem);
   margin: clamp(3rem, 6vw, 5rem) 0 1.5rem;
   color: transparent; -webkit-text-stroke: 1px rgba(242, 236, 226, .22);
   background: linear-gradient(var(--red), var(--red)) no-repeat 0 100% / 100% var(--fill, 0%);
