@@ -136,16 +136,23 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   display: flex; align-items: center; gap: 2rem;
-  padding: 1.1rem var(--pad);
-  transition: transform .5s var(--ease), background .4s, backdrop-filter .4s;
+  /* top padding = side padding, so the logo sits evenly from the top and left edges */
+  padding: var(--pad) var(--pad) 1.1rem;
+  transition: transform .5s var(--ease), background .4s, backdrop-filter .4s, padding .4s var(--ease);
 }
-.nav.is-scrolled { background: rgba(12, 11, 10, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.nav.is-scrolled { padding-top: 1.1rem; background: rgba(12, 11, 10, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .nav.is-hidden { transform: translateY(-110%); }
 .nav__logo { font-family: var(--display); font-size: 1.6rem; line-height: .8; display: flex; flex-direction: column; }
 .nav__logo small { font-family: var(--sans); font-weight: 700; font-size: .5rem; letter-spacing: .55em; margin-top: .35rem; }
 /* logo.png = the client's logo.jpg with its dark background made transparent */
-.nav__logo img { width: 64px; height: 64px; margin: -.6rem 0; }
-@media (max-width: 900px) { .nav__logo img { width: 52px; height: 52px; } }
+/* the PNG has transparent margins (top 12.4%, left/bottom 15.6% of its size): negative margins
+   cancel them so the spacing is measured from the visible logo, not the image box */
+.nav__logo { --logo: 104px; }
+.nav__logo img {
+  width: var(--logo); height: var(--logo);
+  margin: calc(var(--logo) * -.124) 0 calc(var(--logo) * -.156) calc(var(--logo) * -.156);
+}
+@media (max-width: 900px) { .nav__logo { --logo: 80px; } }
 .nav__links { display: flex; gap: 2rem; margin-left: auto; }
 .nav__links a { position: relative; font-size: .85rem; font-weight: 500; }
 .nav__links a::after {
